@@ -26,6 +26,17 @@ window.PANEL_DATA = {
     {"id": "closedwon", "nombre": "Matriculados", "valores": [25, 28, 42, 26, 20, 21, 18, 22, 22, 19, 26, 32, 29, 18, 44, 28, 18, 3]},
     {"id": "closedlost", "nombre": "Perdidos", "valores": [78, 53, 97, 87, 63, 56, 86, 72, 54, 80, 76, 82, 145, 122, 457, 225, 214, 26]}
   ],
+  "cohortes": [
+    {"id": "appointmentscheduled", "nombre": "Interesados", "valores": [179, 207, 189, 205, 158, 118, 185, 172, 138, 138, 168, 140, 168, 185, 216, 189, 220, 49]},
+    {"id": "qualifiedtobuy", "nombre": "Cualificados", "valores": [225, 236, 194, 139, 137, 116, 187, 144, 181, 184, 202, 149, 151, 137, 131, 128, 112, 13]},
+    {"id": "presentationscheduled", "nombre": "Primer intento", "valores": [384, 409, 371, 325, 273, 224, 336, 295, 303, 297, 342, 275, 281, 309, 334, 329, 304, 44]},
+    {"id": "112773443", "nombre": "Segundo intento", "valores": [251, 113, 253, 194, 168, 141, 223, 238, 209, 224, 260, 178, 201, 205, 210, 199, 217, 4]},
+    {"id": "decisionmakerboughtin", "nombre": "Interacción", "valores": [128, 135, 203, 134, 76, 79, 144, 118, 86, 137, 88, 125, 83, 85, 106, 115, 78, 8]},
+    {"id": "105885260", "nombre": "Demorados con potencial", "valores": [426, 469, 477, 384, 303, 260, 420, 359, 354, 356, 351, 309, 226, 146, 186, 252, 165, 1]},
+    {"id": "105910376", "nombre": "Pre-matriculados", "valores": [9, 14, 14, 9, 7, 8, 8, 8, 8, 15, 10, 10, 7, 21, 12, 10, 7, 0]},
+    {"id": "closedwon", "nombre": "Matriculados", "valores": [22, 26, 38, 20, 21, 15, 27, 10, 20, 21, 26, 31, 23, 26, 29, 24, 12, 1]},
+    {"id": "closedlost", "nombre": "Perdidos", "valores": [84, 98, 104, 92, 70, 52, 97, 82, 54, 94, 92, 85, 168, 121, 201, 197, 200, 3]}
+  ],
   "cursos": [
     {"nombre": "Higiénico Sanitario - Barcelona", "valores": [19, 25, 32, 40, 24, 12, 22, 15, 23, 16, 19, 22, 25, 25, 33, 48, 35, 7], "matriculados": [1, 7, 11, 4, 3, 0, 5, 0, 5, 0, 5, 5, 7, 4, 9, 8, 6, 0], "matriculas_mes": [2, 5, 12, 5, 3, 0, 4, 5, 3, 0, 6, 5, 6, 5, 9, 9, 8, 1]},
     {"nombre": "Higiénico Sanitario - Madrid", "valores": [20, 26, 38, 29, 26, 21, 31, 28, 18, 14, 15, 20, 14, 14, 22, 21, 19, 8], "matriculados": [4, 1, 4, 1, 3, 2, 3, 2, 1, 2, 1, 5, 2, 1, 1, 1, 1, 0], "matriculas_mes": [2, 2, 3, 1, 4, 1, 1, 3, 0, 2, 3, 6, 2, 1, 4, 1, 0, 1]},

@@ -183,7 +183,11 @@ td.heat { color: var(--ink); }
     </div>
     <div class="card span2">
       <h2>Leads por etapa</h2>
-      <p class="desc">Negocios que entraron en cada etapa durante el mes (según la fecha de entrada a la etapa). Un negocio cuenta en cada etapa por la que pasó, así que las columnas no suman el total de leads.</p>
+      <div class="switch" id="sw-etapa" role="group" aria-label="Cómo mostrar el embudo">
+        <button data-modo="cantidad" aria-pressed="true">Cantidad</button>
+        <button data-modo="pct" aria-pressed="false">% de los leads del mes</button>
+      </div>
+      <p class="desc">Embudo por mes de ingreso a HubSpot: de los leads creados en cada mes, cuántos llegaron a cada etapa (en cualquier momento hasta hoy). Un negocio cuenta en cada etapa por la que pasó, así que las etapas no suman el total de leads. Los meses recientes todavía pueden avanzar.</p>
       <div class="tablewrap" id="t-stage"></div>
     </div>
   </section>
@@ -296,7 +300,7 @@ td.heat { color: var(--ink); }
   addEventListener("hashchange", () => TABS.includes(location.hash.slice(1)) && mostrarTab(location.hash.slice(1)));
 
   // switches de cómo contar los matriculados (cada gráfico tiene el suyo)
-  let modoLvm = "mes", modoPct = "mes", modoCurso = "mes", modoCanal = "mes", modoDetalle = "detalle1";
+  let modoLvm = "mes", modoPct = "mes", modoCurso = "mes", modoCanal = "mes", modoDetalle = "detalle1", modoEtapa = "cantidad";
   function conectarSwitch(id, alCambiar) {
     document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(`#${id} button`).forEach(o => o.setAttribute("aria-pressed", o === b));
@@ -307,6 +311,7 @@ td.heat { color: var(--ink); }
   conectarSwitch("sw-lvm", m => (modoLvm = m));
   conectarSwitch("sw-pct", m => (modoPct = m));
   conectarSwitch("sw-curso", m => (modoCurso = m));
+  conectarSwitch("sw-etapa", m => (modoEtapa = m));
   conectarSwitch("sw-canal", m => (modoCanal = m));
   conectarSwitch("sw-detalle", m => (modoDetalle = m));
   let modoPlataforma = "total";
@@ -747,9 +752,14 @@ td.heat { color: var(--ink); }
       ["% matriculación"].concat(cTasa.map(pct), [tP]),
     ]);
 
-    const entradas = D.entradas.map(e => ({ ...e, valores: cut(e.valores) })).filter(e => sum(e.valores) > 0);
+    // embudo por cohorte: la primera fila son los leads creados en el mes; cada etapa, los de ese mes que llegaron a ella
+    const cohortes = D.cohortes.map(e => ({ ...e, valores: cut(e.valores) })).filter(e => sum(e.valores) > 0);
+    const filasEtapa = modoEtapa === "pct"
+      ? cohortes.map(e => [e.nombre].concat(e.valores.map((v, i) => pct(leads[i] ? (v * 100) / leads[i] : NaN)),
+          [pct(totL ? (sum(e.valores) * 100) / totL : NaN)]))
+      : cohortes.map(e => [e.nombre].concat(e.valores, [sum(e.valores)]));
     table(document.getElementById("t-stage"), ["Etapa"].concat(meses.map(mesCorto), ["Total"]),
-      entradas.map(e => [e.nombre].concat(e.valores, [sum(e.valores)])), null, true);
+      [["Leads del mes"].concat(leads, [totL])].concat(filasEtapa), null, modoEtapa !== "pct");
   }
 
   // ---- pestaña Rendimiento por canal ----
