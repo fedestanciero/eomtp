@@ -272,9 +272,13 @@ td.heat { color: var(--ink); }
 </div>
 <div id="tip"></div>
 
-<script src="data.js"></script>
-<script src="inversion.js"></script>
-<script src="presupuesto.js"></script>
+<script>
+  // los datos cambian cada día: se piden siempre frescos para que nunca se mezcle un index.html nuevo con datos viejos en caché
+  (() => {
+    const v = Date.now();
+    ["data.js", "inversion.js", "presupuesto.js"].forEach(f => document.write(`<script src="${f}?v=${v}"><\/script>`));
+  })();
+</script>
 <script>
 (function () {
   const D = window.PANEL_DATA;
