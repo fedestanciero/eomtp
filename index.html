@@ -108,6 +108,16 @@ td .barra { display: inline-block; height: 8px; border-radius: 2px; background: 
 .chart text.lbl { fill: var(--ink-2); font-size: 11px; }
 .chart text.fondo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .chart text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; font-weight: 600; }
+.kpi { display: inline-block; max-width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--page); padding: 12px 16px; margin: 0 0 12px; }
+.kpi[hidden] { display: none; }
+.kpi .kpi-t { color: var(--ink-2); font-size: 12px; }
+.kpi .kpi-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.kpi .kpi-n { font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; }
+.kpi .kpi-c { font-size: 12px; color: var(--ink-2); }
+.kpi .kpi-c b { font-size: 14px; font-weight: 600; margin-right: 4px; }
+.kpi .kpi-c small { display: block; font-size: 12px; color: var(--muted); }
+.kpi .sube { color: #0b7a53; }
+.kpi .baja { color: #c22f2e; }
 details { margin-top: 8px; }
 summary { cursor: pointer; color: var(--ink-2); font-size: 12px; }
 .tablewrap { overflow-x: auto; }
@@ -163,6 +173,7 @@ td.heat { color: var(--ink); }
         </div>
         <label class="selector" style="margin:0">Curso <select id="sel-lvm-curso"></select></label>
       </div>
+      <div class="kpi" id="kpi-lvm" hidden></div>
       <p class="desc" id="desc-lvm"></p>
       <div class="chart" id="c-lvm"></div>
     </div>
@@ -723,6 +734,31 @@ td.heat { color: var(--ink); }
       "</tbody></table>";
   }
 
+  // leads del mes en curso contra los mismos días del mes pasado y del año pasado (no depende del filtro de meses)
+  function pintarKpiLeads(curso) {
+    const caja = document.getElementById("kpi-lvm");
+    const filas = D.cursos.filter(c => !curso || c.nombre === curso);
+    caja.hidden = !filas.length || filas.some(c => !c.valores_al_dia);
+    if (caja.hidden) return;
+    const ult = D.meses.length - 1, diaCorte = +D.hasta.slice(8, 10);
+    const total = i => filas.reduce((s, c) => s + c.valores_al_dia[i], 0);
+    const rango = i => {
+      const [a, m] = D.meses[i].split("-").map(Number);
+      const d = Math.min(diaCorte, new Date(a, m, 0).getDate());
+      const nombre = new Date(a, m - 1, 1).toLocaleDateString("es-ES", { month: "long" });
+      return (d === 1 ? "1" : `1 al ${d}`) + ` de ${nombre} ${a}`;
+    };
+    const actual = total(ult);
+    const comparar = (titulo, i) => {
+      if (i < 0) return "";
+      const base = total(i), dif = base ? ((actual - base) * 100) / base : NaN;
+      const v = !base ? "–" : dif === 0 ? "= 0 %" : (dif > 0 ? "▲ +" : "▼ −") + pct(Math.abs(dif));
+      return `<div class="kpi-c"><b class="${dif > 0 ? "sube" : dif < 0 ? "baja" : ""}">${v}</b>${titulo}<small>${fmt(base)} leads · ${rango(i)}</small></div>`;
+    };
+    caja.innerHTML = `<div class="kpi-t">Leads del mes en curso · ${rango(ult)}</div>
+      <div class="kpi-fila"><div class="kpi-n">${fmt(actual)}</div>${comparar("vs mes pasado", ult - 1)}${comparar("vs año pasado", ult - 12)}</div>`;
+  }
+
   function render() {
     if (tab === "canal") return renderCanal();
     if (tab === "inversion") return renderInversion();
@@ -752,6 +788,7 @@ td.heat { color: var(--ink); }
     document.getElementById("desc-lvm").textContent = pref(cursoLvm) + (modoLvm === "mes"
       ? `Negocios creados cada mes (eje izquierdo) y negocios que entraron en «Matriculados» ese mes, sin importar cuándo se crearon (eje derecho) · total: ${fmt(sum(wonLvm))} matrículas cerradas, ${pct((sum(wonLvm) * 100) / totLLvm)} de los leads`
       : `Negocios creados cada mes (eje izquierdo) y cuántos de ellos están hoy en «Matriculados» (eje derecho) · total: ${fmt(sum(wonLvm))} matriculados, ${pct((sum(wonLvm) * 100) / totLLvm)} de los leads`);
+    pintarKpiLeads(cursoLvm);
     const lvm = [
       { name: "Leads (negocios)", values: leadsLvm, color: css("--s2") },
       { name: modoLvm === "mes" ? "Matrículas cerradas" : "Matriculados", values: wonLvm, color: css("--s3"), axis: "right" },
